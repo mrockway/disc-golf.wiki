@@ -13,38 +13,55 @@
 
 ---
 
-## Payload Validation
+## Auth & Payload Validation
 <a name="payloadvalidation"></a>
-Use HMAC-SHA256 to encrypt specific attributes of the payload, Base64 encode, and send as a string in the headers
+
+**Approach:** Use HMAC-SHA256 to encrypt specific attributes of the payload, Base64 encode, and send as a string in the headers
+
+**Values to encrypt per route**
+- Customer Signup: email
+- New Customer Email Verification: confirmation_token
+- Customer Login: email
+- Customer Update: email
+- Forgot Password Request: email
+- Forgot Password Handling: confirmation_token
+- Reset Password Handling: email
 
 Example: Customer Signup Endpoint
 
 **_Payload:_**
-```javascript
+```json
 {
-  "email": "example@email.com",
-  "first_name": "John",
+  "email": "example@mail.com",
+  "password": "password",
+  "first_name": "John", 
   "last_name": "Doe",
-  "password": "****"
+  "postal_code": "H4T-1M8",
+  "preferred_store": "1234",
+  "email_opt_in": "true",
+  "terms_conditions": "true",
+  "security_question": "Name of first pet?",
+  "security_answer": "Lassie"
 }
 ```
 
-IKEA Family side
-shared_key = "example-key"
-values = {{first_name}}{{email}}
-encrypted_value = HMAC-SHA256 (shared_key,  values)
-Base64(encrypted_value)
+IKEA Family side  
+```javascript
+shared_key = "example-key"  
+values = "example@email.com"  
+encrypted_value = HMAC-SHA256(shared_key,  values)  
+access_token = Base64(encrypted_value)  
+HTTP Headers: {
+  "Access-Token": "448eee3901240742323c845c09434c4a4b6021253ae344c931176c7ab0109293"  
+}
 
-Pierry Side
-shared_key = "example-key"
-values = {{first_name}}{{email}}
-encrypted_value = HMAC-SHA256 (shared_key,  values)
-Base64(encrypted_value)
+Pierry Side  
+shared_key = "example-key"  
+values = "example@email.com"  
+encrypted_value = HMAC-SHA256(shared_key,  values)  
+access_token = Base64(encrypted_value)  
 Compare passed value with generated value
-
-
-
-
+```
 
 <a name="endpoints"></a>
 ## Endpoints
@@ -65,7 +82,7 @@ POST: `/family/create`
 **_Description:_** Create a new customer record using passed values.  A triggered email will be sent to the customer containing a link to the IKEA Family "Verify Email" view.  The link will contain a confirmation_token.
 
 **_Sample Payload:_**
-```javascript
+```json
 {
   "email": "example@mail.com",
   "password": "password",
@@ -81,7 +98,7 @@ POST: `/family/create`
 ```
 **_Return value:_**
 _Errors will be a comma separated string of error messages_
-```javascript
+```json
 
 Success
 {
@@ -90,7 +107,6 @@ Success
 
 Failure
 {
-  "success": false,
   "errors": "Email has already been taken, Password is too short (minimum is 8 characters)"
 }
 
@@ -109,7 +125,7 @@ GET: `/verify_email?confirmation_token=CONFIRMATION-TOKEN-HERE`
 **_Description:_** The IKEA Family "Verify Email" view will make a request to this route. Upon successful verification the `verified_email` column on the customer will be set to `true`.
 
 **_Return value:_**
-```javascript
+```json
 Success - status: 200
 {
   // Complete customer record expect for password and validation_token
@@ -135,7 +151,7 @@ POST: `/family/login`
 **_Description:_** Authenticates customer using email and password.
 
 **_Payload:_**
-```javascript
+```json
 {
   "email": "example@mail.com",
   "password": "password"
@@ -143,7 +159,7 @@ POST: `/family/login`
 ```
 
 **_Return value:_**
-```javascript
+```json
 Success - status: 200
 {
   // Complete customer record expect for password and validation_token
@@ -166,7 +182,7 @@ PUT: `/family/update`
 **_Description:_** Processes updates to customer information.
 
 **_Payload:_**
-```javascript
+```json
 {
   "email": "example@mail.com",
   "password": "password",
@@ -183,7 +199,7 @@ PUT: `/family/update`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```javascript
+```json
 
 Success - status: 200
 {
@@ -208,7 +224,7 @@ POST: `/reset_password`
 **_Description:_** Sends a triggered email to the provided email address with a link to the "Reset Password" view on IKEA Family website.  The link will contain a confirmation_token.
 
 **_Payload:_**
-```javascript
+```json
 {
   "email": "example@mail.com"
 }
@@ -216,7 +232,7 @@ POST: `/reset_password`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```javascript
+```json
 
 Success - status: 200
 {
@@ -242,7 +258,7 @@ GET: `/reset_pasword?confirmation_token=CONFIRMATION-TOKEN-HERE`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```javascript
+```json
 
 Success - status: 200
 {
@@ -264,13 +280,21 @@ Failure - status: 422
 
 **_Reset Password Handling_**
 
-POST: `/reset_pasword?confirmation_token=CONFIRMATION-TOKEN-HERE`
+POST: `/update_pasword`
 
-**_Description:_** Validation of confirmation_token
+**_Description:_** Validation of confirmation_token after customer changes their password
+
+**_Payload:_**
+```json
+{
+  "email": "example@mail.com",
+  "password": "betterpassword"
+}
+```
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```javascript
+```json
 
 Success - status: 200
 {
