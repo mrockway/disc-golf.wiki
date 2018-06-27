@@ -20,7 +20,7 @@ Use HMAC-SHA256 to encrypt specific attributes of the payload, Base64 encode, an
 Example: Customer Signup Endpoint
 
 **_Payload:_**
-```json
+```javascript
 {
   "email": "example@email.com",
   "first_name": "John",
@@ -65,7 +65,7 @@ POST: `/family/create`
 **_Description:_** Create a new customer record using passed values.  A triggered email will be sent to the customer containing a link to the IKEA Family "Verify Email" view.  The link will contain a confirmation_token.
 
 **_Sample Payload:_**
-```json
+```javascript
 {
   "email": "example@mail.com",
   "password": "password",
@@ -81,7 +81,7 @@ POST: `/family/create`
 ```
 **_Return value:_**
 _Errors will be a comma separated string of error messages_
-```json
+```javascript
 
 Success
 {
@@ -109,7 +109,7 @@ GET: `/verify_email?confirmation_token=CONFIRMATION-TOKEN-HERE`
 **_Description:_** The IKEA Family "Verify Email" view will make a request to this route. Upon successful verification the `verified_email` column on the customer will be set to `true`.
 
 **_Return value:_**
-```json
+```javascript
 Success - status: 200
 {
   // Complete customer record expect for password and validation_token
@@ -135,7 +135,7 @@ POST: `/family/login`
 **_Description:_** Authenticates customer using email and password.
 
 **_Payload:_**
-```json
+```javascript
 {
   "email": "example@mail.com",
   "password": "password"
@@ -143,7 +143,7 @@ POST: `/family/login`
 ```
 
 **_Return value:_**
-```json
+```javascript
 Success - status: 200
 {
   // Complete customer record expect for password and validation_token
@@ -166,7 +166,7 @@ PUT: `/family/update`
 **_Description:_** Processes updates to customer information.
 
 **_Payload:_**
-```json
+```javascript
 {
   "email": "example@mail.com",
   "password": "password",
@@ -183,7 +183,7 @@ PUT: `/family/update`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```json
+```javascript
 
 Success - status: 200
 {
@@ -208,7 +208,7 @@ POST: `/reset_password`
 **_Description:_** Sends a triggered email to the provided email address with a link to the "Reset Password" view on IKEA Family website.  The link will contain a confirmation_token.
 
 **_Payload:_**
-```json
+```javascript
 {
   "email": "example@mail.com"
 }
@@ -216,7 +216,7 @@ POST: `/reset_password`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```json
+```javascript
 
 Success - status: 200
 {
@@ -242,7 +242,7 @@ GET: `/reset_pasword?confirmation_token=CONFIRMATION-TOKEN-HERE`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```json
+```javascript
 
 Success - status: 200
 {
@@ -270,7 +270,7 @@ POST: `/reset_pasword?confirmation_token=CONFIRMATION-TOKEN-HERE`
 
 **_Return value:_**
 _Errors will be a comma separated string of messages_
-```json
+```javascript
 
 Success - status: 200
 {
