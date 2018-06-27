@@ -1,8 +1,8 @@
 # IKEA CA Family Website API Documentation
 
 
-### [Payload Validation](#payloadvalidation)
-### [Endpoints](#endpoints)
+- ### [Payload Validation](#payloadvalidation)
+- ### [Endpoints](#endpoints)
   - [Customer Signup](#customer_signup)
   - [New Customer Email Verification](#new_customer_email_verification)
   - [Customer Login](#customer_login)
